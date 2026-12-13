@@ -32,7 +32,6 @@ namespace prak
             this.components = new System.ComponentModel.Container();
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
-            this.textBox1 = new System.Windows.Forms.TextBox();
             this.label3 = new System.Windows.Forms.Label();
             this.button1 = new System.Windows.Forms.Button();
             this.textBox2 = new System.Windows.Forms.TextBox();
@@ -42,6 +41,7 @@ namespace prak
             this.timer1 = new System.Windows.Forms.Timer(this.components);
             this.button2 = new System.Windows.Forms.Button();
             this.button3 = new System.Windows.Forms.Button();
+            this.cbUsers = new System.Windows.Forms.ComboBox();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).BeginInit();
             this.SuspendLayout();
@@ -60,26 +60,17 @@ namespace prak
             // 
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 24.25F);
-            this.label2.Location = new System.Drawing.Point(29, 218);
+            this.label2.Location = new System.Drawing.Point(29, 188);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(140, 38);
             this.label2.TabIndex = 1;
             this.label2.Text = "Пароль:";
             // 
-            // textBox1
-            // 
-            this.textBox1.BackColor = System.Drawing.SystemColors.InactiveCaption;
-            this.textBox1.Font = new System.Drawing.Font("Microsoft Sans Serif", 24.25F);
-            this.textBox1.Location = new System.Drawing.Point(175, 128);
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(214, 44);
-            this.textBox1.TabIndex = 4;
-            // 
             // label3
             // 
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 24.25F);
-            this.label3.Location = new System.Drawing.Point(29, 304);
+            this.label3.Location = new System.Drawing.Point(29, 291);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(148, 38);
             this.label3.TabIndex = 5;
@@ -100,19 +91,19 @@ namespace prak
             // textBox2
             // 
             this.textBox2.BackColor = System.Drawing.SystemColors.InactiveCaption;
-            this.textBox2.Font = new System.Drawing.Font("Microsoft Sans Serif", 24.25F);
-            this.textBox2.Location = new System.Drawing.Point(175, 215);
+            this.textBox2.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.textBox2.Location = new System.Drawing.Point(175, 195);
             this.textBox2.Name = "textBox2";
-            this.textBox2.Size = new System.Drawing.Size(214, 44);
+            this.textBox2.Size = new System.Drawing.Size(255, 29);
             this.textBox2.TabIndex = 9;
             // 
             // textBox3
             // 
             this.textBox3.BackColor = System.Drawing.SystemColors.InactiveCaption;
             this.textBox3.Font = new System.Drawing.Font("Microsoft Sans Serif", 24.25F);
-            this.textBox3.Location = new System.Drawing.Point(175, 298);
+            this.textBox3.Location = new System.Drawing.Point(175, 285);
             this.textBox3.Name = "textBox3";
-            this.textBox3.Size = new System.Drawing.Size(214, 44);
+            this.textBox3.Size = new System.Drawing.Size(255, 44);
             this.textBox3.TabIndex = 10;
             // 
             // pictureBox1
@@ -121,7 +112,7 @@ namespace prak
             this.pictureBox1.Image = global::prak.Properties.Resources.splatter;
             this.pictureBox1.Location = new System.Drawing.Point(156, 12);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(140, 97);
+            this.pictureBox1.Size = new System.Drawing.Size(107, 67);
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 11;
             this.pictureBox1.TabStop = false;
@@ -152,13 +143,22 @@ namespace prak
             // 
             this.button3.BackColor = System.Drawing.SystemColors.InactiveCaption;
             this.button3.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.button3.Location = new System.Drawing.Point(323, 12);
+            this.button3.Location = new System.Drawing.Point(300, 12);
             this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(116, 45);
+            this.button3.Size = new System.Drawing.Size(113, 58);
             this.button3.TabIndex = 14;
-            this.button3.Text = "Настройки";
+            this.button3.Text = "настройки";
             this.button3.UseVisualStyleBackColor = false;
-            this.button3.Click += new System.EventHandler(this.button3_Click);
+            // 
+            // cbUsers
+            // 
+            this.cbUsers.BackColor = System.Drawing.SystemColors.InactiveCaption;
+            this.cbUsers.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.cbUsers.FormattingEnabled = true;
+            this.cbUsers.Location = new System.Drawing.Point(175, 135);
+            this.cbUsers.Name = "cbUsers";
+            this.cbUsers.Size = new System.Drawing.Size(255, 32);
+            this.cbUsers.TabIndex = 15;
             // 
             // magazin
             // 
@@ -166,6 +166,7 @@ namespace prak
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.Info;
             this.ClientSize = new System.Drawing.Size(442, 554);
+            this.Controls.Add(this.cbUsers);
             this.Controls.Add(this.button3);
             this.Controls.Add(this.button2);
             this.Controls.Add(this.pictureBox2);
@@ -174,7 +175,6 @@ namespace prak
             this.Controls.Add(this.textBox2);
             this.Controls.Add(this.button1);
             this.Controls.Add(this.label3);
-            this.Controls.Add(this.textBox1);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
@@ -193,7 +193,6 @@ namespace prak
 
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.TextBox textBox1;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Button button1;
         private System.Windows.Forms.TextBox textBox2;
@@ -203,6 +202,7 @@ namespace prak
         private System.Windows.Forms.Timer timer1;
         private System.Windows.Forms.Button button2;
         private System.Windows.Forms.Button button3;
+        private System.Windows.Forms.ComboBox cbUsers;
     }
 }
 

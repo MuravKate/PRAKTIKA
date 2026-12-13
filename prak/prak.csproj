@@ -73,6 +73,12 @@
     <Compile Include="prosmotr_tovarov.Designer.cs">
       <DependentUpon>prosmotr_tovarov.cs</DependentUpon>
     </Compile>
+    <Compile Include="SettingsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SettingsForm.Designer.cs">
+      <DependentUpon>SettingsForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="specvozmcs.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -146,6 +152,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="prosmotr_zakaza.resx">
       <DependentUpon>prosmotr_zakaza.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SettingsForm.resx">
+      <DependentUpon>SettingsForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="specvozmcs.resx">
       <DependentUpon>specvozmcs.cs</DependentUpon>

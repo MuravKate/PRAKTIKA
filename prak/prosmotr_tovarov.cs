@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.IO;
@@ -10,35 +9,12 @@ namespace prak
 {
     public partial class prosmotr_tovarov : BaseForm
     {
-        private readonly string ConnectionString = DbHelper.GetConnectionString();
-        private int currentPage = 1;
-        private const int pageSize = 10;
-        private int totalPages = 1;
-        private int totalRecords = 0;
-
-       
-        private Button btnFirst, btnPrev, btnNext, btnLast;
-        private Label lblPageInfo;
-
-        private bool suppressSelection;
-        private bool initializing = true;
-
         public prosmotr_tovarov()
         {
             InitializeComponent();
             Load += prosmotr_tovarov_Load;
-        }
 
-        private void prosmotr_tovarov_Load(object sender, EventArgs e)
-        {
-            initializing = true;
-            GridHelper.Setup(dataGridView1);
-            dataGridView1.DataBindingComplete += DataGridView1_DataBindingComplete;
-
-          
-            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
-            dataGridView1.RowTemplate.Height = 100;
-
+            // Ограничение на ввод в поиск
             textBox1.MaxLength = 50;
             textBox1.KeyPress += (s, ev) => {
                 char c = ev.KeyChar;
@@ -46,36 +22,25 @@ namespace prak
                 if (!((c >= 'А' && c <= 'я') || c == 'Ё' || c == 'ё' || c == ' ' || c == '-'))
                     ev.Handled = true;
             };
-
-            LoadCategories();
-            SetupSortCombo();
-            SetupPagination(); 
-
-            textBox1.TextChanged += (s, ev) => { if (!initializing) { currentPage = 1; LoadProducts(); } };
-            comboBox1.SelectedIndexChanged += (s, ev) => { if (!initializing) { currentPage = 1; LoadProducts(); } };
-            comboBox2.SelectedIndexChanged += (s, ev) => { if (!initializing) { currentPage = 1; LoadProducts(); } };
-
-            initializing = false;
-            LoadProducts();
         }
 
-        private void DataGridView1_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        private void prosmotr_tovarov_Load(object sender, EventArgs e)
         {
-            if (!IsHandleCreated || IsDisposed) return;
-            BeginInvoke(new Action(() => {
-                if (dataGridView1?.IsDisposed == false && dataGridView1.Rows.Count > 0)
-                {
-                    dataGridView1.ClearSelection();
-                    dataGridView1.CurrentCell = null;
-                }
-            }));
+            LoadCategories();
+            SetupSortCombo();
+
+            textBox1.TextChanged += (s, ev) => LoadProducts();
+            comboBox1.SelectedIndexChanged += (s, ev) => LoadProducts();
+            comboBox2.SelectedIndexChanged += (s, ev) => LoadProducts();
+
+            LoadProducts();
         }
 
         private void LoadCategories()
         {
             try
             {
-                using (var conn = new MySqlConnection(ConnectionString))
+                using (var conn = new MySqlConnection(DbHelper.GetConnectionString()))
                 {
                     conn.Open();
                     using (var adapter = new MySqlDataAdapter("SELECT id, category_name FROM Category ORDER BY category_name", conn))
@@ -100,57 +65,24 @@ namespace prak
         {
             comboBox2.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBox2.Items.Clear();
-            comboBox2.Items.AddRange(new object[] { "По умолчанию", "Цена ↑", "Цена ↓", "Название А-Я", "Название Я-А", "Количество ↑", "Категория А-Я" });
+            comboBox2.Items.AddRange(new object[] { "По умолчанию", "Цена ↑", "Цена ↓", "Название А-Я", "Количество ↑" });
             comboBox2.SelectedIndex = 0;
         }
 
-        private void SetupPagination()
-        {
-            int x = 17, y = dataGridView1.Bottom + 5;
-
-            btnFirst = new Button { Text = "|<", Location = new Point(x, y), Size = new Size(40, 30), BackColor = SystemColors.InactiveCaption };
-            btnPrev = new Button { Text = "<", Location = new Point(x + 45, y), Size = new Size(40, 30), BackColor = SystemColors.InactiveCaption };
-
-            lblPageInfo = new Label
-            {
-                Text = "Страница 1 из 1",
-                Location = new Point(x + 95, y + 3),
-                Size = new Size(220, 24),
-                TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Microsoft Sans Serif", 11F, FontStyle.Bold),
-                ForeColor = Color.DarkBlue,
-                BackColor = Color.LightYellow,
-                BorderStyle = BorderStyle.FixedSingle
-            };
-
-            btnNext = new Button { Text = ">", Location = new Point(x + 325, y), Size = new Size(40, 30), BackColor = SystemColors.InactiveCaption };
-            btnLast = new Button { Text = ">|", Location = new Point(x + 370, y), Size = new Size(40, 30), BackColor = SystemColors.InactiveCaption };
-
-           
-            btnFirst.Click += (s, e) => { if (currentPage != 1) { currentPage = 1; LoadProducts(); } };
-            btnPrev.Click += (s, e) => { if (currentPage > 1) { currentPage--; LoadProducts(); } };
-            btnNext.Click += (s, e) => { if (currentPage < totalPages) { currentPage++; LoadProducts(); } };
-            btnLast.Click += (s, e) => { if (currentPage < totalPages) { currentPage = totalPages; LoadProducts(); } };
-
-            Controls.AddRange(new Control[] { btnFirst, btnPrev, lblPageInfo, btnNext, btnLast });
-
-  
-            btnFirst.BringToFront();
-            btnPrev.BringToFront();
-            lblPageInfo.BringToFront();
-            btnNext.BringToFront();
-            btnLast.BringToFront();
-        }
-
+        // =========================================================
+        // ЗАДАНИЕ 05: Отрисовка карточек товаров
+        // =========================================================
         private void LoadProducts()
         {
+            flpProducts.Controls.Clear();
+
             try
             {
-                using (var conn = new MySqlConnection(ConnectionString))
+                using (var conn = new MySqlConnection(DbHelper.GetConnectionString()))
                 {
                     conn.Open();
                     string where = "WHERE 1=1";
-                    var ps = new List<MySqlParameter>();
+                    var ps = new System.Collections.Generic.List<MySqlParameter>();
 
                     if (!string.IsNullOrWhiteSpace(textBox1?.Text))
                     {
@@ -159,10 +91,8 @@ namespace prak
                     }
 
                     int catFilter = 0;
-                    var sv = comboBox1?.SelectedValue;
-                    if (sv != null && sv != DBNull.Value)
-                        int.TryParse(sv.ToString(), out catFilter);
-
+                    if (comboBox1?.SelectedValue != null)
+                        int.TryParse(comboBox1.SelectedValue.ToString(), out catFilter);
                     if (catFilter > 0)
                     {
                         where += " AND p.category_id = @cat";
@@ -175,85 +105,131 @@ namespace prak
                         case 1: orderBy = "p.price ASC"; break;
                         case 2: orderBy = "p.price DESC"; break;
                         case 3: orderBy = "p.name ASC"; break;
-                        case 4: orderBy = "p.name DESC"; break;
-                        case 5: orderBy = "p.quantity ASC"; break;
-                        case 6: orderBy = "c.category_name ASC"; break;
+                        case 4: orderBy = "p.quantity ASC"; break;
                     }
 
-                    using (var countCmd = new MySqlCommand("SELECT COUNT(*) FROM Product p LEFT JOIN Category c ON p.category_id=c.id " + where, conn))
-                    {
-                        foreach (var p in ps) countCmd.Parameters.AddWithValue(p.ParameterName, p.Value);
-                        totalRecords = Convert.ToInt32(countCmd.ExecuteScalar());
-
-                        totalPages = Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize));
-
-                        if (currentPage > totalPages) currentPage = totalPages;
-                        if (currentPage < 1) currentPage = 1;
-                    }
-
-                    int offset = (currentPage - 1) * pageSize;
+                    // Подтягиваем данные + производителя из таблицы Supplier
                     string sql = $@"
-                        SELECT p.id AS 'ID', 
-                               c.category_name AS 'Категория', 
-                               p.name AS 'Наименование', 
-                               p.quantity AS 'Количество', 
-                               p.price AS 'Цена', 
-                               p.image AS 'ImgPath' 
-                        FROM Product p 
-                        LEFT JOIN Category c ON p.category_id = c.id 
+                        SELECT p.name, p.description, p.quantity, p.price, p.image, 
+                               IFNULL(s.name, 'Не указан') AS supplier
+                        FROM Product p
+                        LEFT JOIN Supplier s ON p.supplier_id = s.id
                         {where} 
-                        ORDER BY {orderBy} 
-                        LIMIT {pageSize} OFFSET {offset}";
+                        ORDER BY {orderBy}";
 
-                    using (var adapter = new MySqlDataAdapter(sql, conn))
+                    using (var cmd = new MySqlCommand(sql, conn))
                     {
-                        foreach (var p in ps) adapter.SelectCommand.Parameters.AddWithValue(p.ParameterName, p.Value);
-                        var table = new DataTable();
-                        adapter.Fill(table);
+                        foreach (var p in ps) cmd.Parameters.AddWithValue(p.ParameterName, p.Value);
 
-             
-                        if (!table.Columns.Contains("Фото")) table.Columns.Add("Фото", typeof(Image));
-                        foreach (DataRow row in table.Rows)
+                        using (var rd = cmd.ExecuteReader())
                         {
-                            string imgPath = row["ImgPath"]?.ToString();
-                            if (!string.IsNullOrEmpty(imgPath))
+                            while (rd.Read())
                             {
-                                string fullPath = Path.Combine(Application.StartupPath, "Images", imgPath);
-                                if (File.Exists(fullPath))
+                                // 1. Расчет скидки (по заданию)
+                                int qty = Convert.ToInt32(rd["quantity"]);
+                                int discount = 0;
+                                if (qty > 1000) discount = 20;
+                                else if (qty > 500) discount = 15;
+                                else if (qty > 200) discount = 10;
+
+                                // 2. Создаем саму карточку (Panel)
+                                Panel card = new Panel
                                 {
-                                    using (var fs = new FileStream(fullPath, FileMode.Open, FileAccess.Read))
-                                        row["Фото"] = Image.FromStream(fs);
+                                    Width = flpProducts.Width - 40,
+                                    Height = 140,
+                                    BorderStyle = BorderStyle.FixedSingle,
+                                    BackColor = Color.White,
+                                    Margin = new Padding(0, 0, 0, 10) // Отступ снизу
+                                };
+
+                                // 3. Левая колонка: Фото
+                                PictureBox pb = new PictureBox
+                                {
+                                    Width = 120,
+                                    Height = 120,
+                                    Location = new Point(10, 10),
+                                    SizeMode = PictureBoxSizeMode.Zoom,
+                                    BorderStyle = BorderStyle.FixedSingle
+                                };
+
+                                string imgPath = Path.Combine(Application.StartupPath, "Images", rd["image"]?.ToString() ?? "");
+                                if (File.Exists(imgPath))
+                                {
+                                    using (var fs = new FileStream(imgPath, FileMode.Open, FileAccess.Read))
+                                        pb.Image = Image.FromStream(fs);
                                 }
+                                else
+                                {
+                                    // Заглушка, если нет фото (рисуем серый фон и текст)
+                                    Bitmap bmp = new Bitmap(120, 120);
+                                    using (Graphics g = Graphics.FromImage(bmp))
+                                    {
+                                        g.Clear(Color.LightGray);
+                                        g.DrawString("Нет фото", new Font("Arial", 12), Brushes.DimGray, 25, 50);
+                                    }
+                                    pb.Image = bmp;
+                                }
+
+                                // 4. Центральная колонка: Информация
+                                Label lblInfo = new Label
+                                {
+                                    Location = new Point(145, 10),
+                                    Width = card.Width - 250,
+                                    Height = 120,
+                                    Font = new Font("Microsoft Sans Serif", 11F)
+                                };
+                                // Форматируем текст как на макете
+                                lblInfo.Text = $"Наименование: {rd["name"]}\n" +
+                                               $"Описание: {rd["description"]}\n" +
+                                               $"Производитель: {rd["supplier"]}\n" +
+                                               $"Цена: {rd["price"]} руб.";
+
+                                // 5. Правая колонка: Скидка
+                                Label lblDiscount = new Label
+                                {
+                                    Location = new Point(card.Width - 90, 50),
+                                    Width = 80,
+                                    Height = 40,
+                                    Font = new Font("Microsoft Sans Serif", 14F, FontStyle.Bold),
+                                    ForeColor = Color.DarkRed,
+                                    TextAlign = ContentAlignment.MiddleCenter,
+                                    BorderStyle = BorderStyle.FixedSingle,
+                                    BackColor = Color.LightYellow
+                                };
+
+                                if (discount > 0)
+                                    lblDiscount.Text = $"-{discount}%";
+                                else
+                                {
+                                    lblDiscount.Text = "0%";
+                                    lblDiscount.ForeColor = Color.Gray;
+                                    lblDiscount.BackColor = Color.WhiteSmoke;
+                                }
+
+                                // 6. Собираем карточку
+                                card.Controls.Add(pb);
+                                card.Controls.Add(lblInfo);
+                                card.Controls.Add(lblDiscount);
+
+                                // 7. Добавляем на форму
+                                flpProducts.Controls.Add(card);
                             }
                         }
-
-                        suppressSelection = true;
-                        GridHelper.Bind(dataGridView1, table, "ImgPath", "ID");
-
-                        if (dataGridView1.Columns.Contains("Фото"))
-                        {
-                            var imgCol = (DataGridViewImageColumn)dataGridView1.Columns["Фото"];
-                            imgCol.ImageLayout = DataGridViewImageCellLayout.Zoom; 
-                            imgCol.Width = 100;
-                        }
-                        if (dataGridView1.Columns.Contains("Наименование")) dataGridView1.Columns["Наименование"].Width = 250;
-                        if (dataGridView1.Columns.Contains("Категория")) dataGridView1.Columns["Категория"].Width = 150;
-
-                        dataGridView1.ClearSelection();
-                        dataGridView1.CurrentCell = null;
-                        suppressSelection = false;
                     }
-
-           
-                    lblPageInfo.Text = $"Страница {currentPage} из {totalPages}";
-                    btnFirst.Enabled = btnPrev.Enabled = currentPage > 1;
-                    btnNext.Enabled = btnLast.Enabled = currentPage < totalPages;
                 }
             }
-            catch (Exception ex) { Msg.Error("Ошибка загрузки товаров:\n" + ex); }
+            catch (Exception ex)
+            {
+                Msg.Error("Ошибка загрузки товаров:\n" + ex.Message);
+            }
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            new prodavec().Show();
+            this.Close();
         }
 
         private void label3_Click(object sender, EventArgs e) { }
-        private void button4_Click(object sender, EventArgs e) { new prodavec().Show(); this.Close(); }
     }
 }

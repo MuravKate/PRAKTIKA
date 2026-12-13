@@ -11,10 +11,8 @@ namespace prak
 {
     public partial class magazin : Form
     {
-        private const string ConnectionString =
-            "Server=localhost;Port=3306;Database=drawing_shop_db;Uid=root;Pwd=root;CharSet=utf8mb4;";
-        private const string ServerOnlyConnectionString =
-            "Server=localhost;Port=3306;Uid=root;Pwd=root;CharSet=utf8mb4;";
+        private readonly string ConnectionString = DbHelper.GetConnectionString();
+        private readonly string ConnectionString2 = DbHelper.GetServerOnlyString();
         private int failedAttempts = 0;
         private Timer blockTimer = new Timer();
         private int blockSecondsLeft = 0;
@@ -165,7 +163,7 @@ namespace prak
                     return false;
                 }
 
-                using (var conn = new MySqlConnection(ServerOnlyConnectionString))
+                using (var conn = new MySqlConnection(ConnectionString2))
                 {
                     conn.Open();
 

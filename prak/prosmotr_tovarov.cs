@@ -10,7 +10,7 @@ namespace prak
 {
     public partial class prosmotr_tovarov : Form
     {
-        private const string ConnectionString = "Server=localhost;Port=3306;Database=drawing_shop_db;Uid=root;Pwd=root;CharSet=utf8mb4;";
+        private readonly string ConnectionString = DbHelper.GetConnectionString();
         private int currentPage = 1;
         private const int pageSize = 10;
         private int totalPages = 1;

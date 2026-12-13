@@ -12,8 +12,7 @@ namespace prak
 {
     public partial class ychet_zakazov : Form
     {
-        private const string ConnectionString =
-            "Server=localhost;Port=3306;Database=drawing_shop_db;Uid=root;Pwd=root;CharSet=utf8mb4;";
+        private readonly string ConnectionString = DbHelper.GetConnectionString();
 
         private readonly string returnRole;
         private int currentPage = 1;

@@ -10,8 +10,7 @@ namespace prak
 {
     public partial class polzovateli : Form
     {
-        private const string ConnectionString =
-            "Server=localhost;Port=3306;Database=drawing_shop_db;Uid=root;Pwd=root;CharSet=utf8mb4;";
+        private readonly string ConnectionString = DbHelper.GetConnectionString();
         private bool suppressSelection;
         private bool initializing = true;
 

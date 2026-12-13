@@ -281,6 +281,12 @@ namespace prak
             }
         }
 
+        private void button3_Click_1(object sender, EventArgs e)
+        {
+            SettingsForm sf = new SettingsForm();
+            sf.Show();
+        }
+
         // Заглушки для методов из 1 задания (БД), чтобы код компилировался
         private bool CheckDatabaseReady() { return true; }
         private bool TryEmergencyRestore(out string log) { log = ""; return true; }

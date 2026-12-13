@@ -129,6 +129,12 @@
     <Compile Include="tovaroved.Designer.cs">
       <DependentUpon>tovaroved.cs</DependentUpon>
     </Compile>
+    <Compile Include="WriteOffForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="WriteOffForm.Designer.cs">
+      <DependentUpon>WriteOffForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="ychet_zakazov.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -189,6 +195,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="tovaroved.resx">
       <DependentUpon>tovaroved.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="WriteOffForm.resx">
+      <DependentUpon>WriteOffForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="ychet_zakazov.resx">
       <DependentUpon>ychet_zakazov.cs</DependentUpon>

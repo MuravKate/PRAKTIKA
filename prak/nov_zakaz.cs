@@ -10,8 +10,7 @@ namespace prak
 {
     public partial class nov_zakaz : Form
     {
-        private const string CS =
-            "Server=localhost;Port=3306;Database=drawing_shop_db;Uid=root;Pwd=root;CharSet=utf8mb4;";
+        private readonly string ConnectionString = DbHelper.GetConnectionString();
         private class CartItem
         {
             public int ProductId;
@@ -159,7 +158,7 @@ namespace prak
         {
             try
             {
-                using (var conn = new MySqlConnection(CS))
+                using (var conn = new MySqlConnection(ConnectionString))
                 {
                     conn.Open();
                     using (var cmd = new MySqlCommand("SELECT IFNULL(MAX(id),0)+1 FROM `Order`", conn))
@@ -173,7 +172,7 @@ namespace prak
         {
             try
             {
-                using (var conn = new MySqlConnection(CS))
+                using (var conn = new MySqlConnection(ConnectionString))
                 {
                     conn.Open();
                     var adapter = new MySqlDataAdapter(
@@ -206,7 +205,7 @@ namespace prak
         {
             try
             {
-                using (var conn = new MySqlConnection(CS))
+                using (var conn = new MySqlConnection(ConnectionString))
                 {
                     conn.Open();
                     var adapter = new MySqlDataAdapter(
@@ -230,7 +229,7 @@ namespace prak
         {
             try
             {
-                using (var conn = new MySqlConnection(CS))
+                using (var conn = new MySqlConnection(ConnectionString))
                 {
                     conn.Open();
                     string where = "WHERE p.quantity > 0";
@@ -306,7 +305,7 @@ namespace prak
             try
             {
                 if (pictureBox1.Image != null) { pictureBox1.Image.Dispose(); pictureBox1.Image = null; }
-                using (var conn = new MySqlConnection(CS))
+                using (var conn = new MySqlConnection(ConnectionString))
                 {
                     conn.Open();
                     using (var cmd = new MySqlCommand("SELECT image FROM Product WHERE id=@id", conn))
@@ -419,7 +418,7 @@ namespace prak
 
             try
             {
-                using (var conn = new MySqlConnection(CS))
+                using (var conn = new MySqlConnection(ConnectionString))
                 {
                     conn.Open();
                     using (var tx = conn.BeginTransaction())

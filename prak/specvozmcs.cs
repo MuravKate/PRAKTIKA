@@ -11,8 +11,7 @@ namespace prak
 {
     public partial class specvozmcs : Form
     {
-        private const string ConnectionString =
-            "Server=localhost;Port=3306;Database=drawing_shop_db;Uid=root;Pwd=root;CharSet=utf8mb4;";
+        private readonly string ConnectionString = DbHelper.GetConnectionString();
 
         private const string ServerOnlyConnectionString =
             "Server=localhost;Port=3306;Uid=root;Pwd=Root123;CharSet=utf8mb4;";

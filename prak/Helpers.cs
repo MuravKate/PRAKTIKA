@@ -127,7 +127,7 @@ namespace prak
     }
 
     // =========================================================
-    // ЗАДАНИЕ 04: Базовый класс с таймером неактивности
+    // ЗАДАНИЕ 04: Базовый класс с таймером неактивности (ИСПРАВЛЕННЫЙ)
     // =========================================================
     public class BaseForm : Form
     {
@@ -145,29 +145,61 @@ namespace prak
             idleTimer.Interval = seconds * 1000;
             idleTimer.Tick += IdleTimer_Tick;
 
+            // ★ ГЛАВНЫЙ ФИКС: Запускаем таймер только когда форма реально видна
+            this.VisibleChanged += (s, e) =>
+            {
+                if (this.Visible) ResetTimer();
+                else StopTimer();
+            };
+
+            this.Load += (s, e) => { if (this.Visible) ResetTimer(); };
+
             this.MouseMove += (s, e) => ResetTimer();
             this.KeyPress += (s, e) => ResetTimer();
             this.MouseClick += (s, e) => ResetTimer();
-
-            this.Load += (s, e) => idleTimer.Start();
         }
 
         private void ResetTimer()
         {
-            if (idleTimer == null) return;
+            if (idleTimer == null || !this.Visible) return;
             idleTimer.Stop();
             idleTimer.Start();
         }
 
+        private void StopTimer()
+        {
+            if (idleTimer == null) return;
+            idleTimer.Stop();
+        }
+
         private void IdleTimer_Tick(object sender, EventArgs e)
         {
-            idleTimer.Stop();
+            StopTimer();
+
+            // Скрываем все формы, чтобы не было ошибок во время итерации
+            var formsToClose = Application.OpenForms.Cast<Form>().Where(f => !(f is magazin)).ToList();
+            foreach (var f in formsToClose)
+                f.Hide();
 
             MessageBox.Show($"Система заблокирована из-за отсутствия активности более {idleTimer.Interval / 1000} секунд.",
                 "Блокировка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
+            // Теперь окончательно закрываем
+            foreach (var f in formsToClose)
+                f.Close();
+
             new magazin().Show();
-            this.Hide();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && idleTimer != null)
+            {
+                idleTimer.Stop();
+                idleTimer.Dispose();
+                idleTimer = null;
+            }
+            base.Dispose(disposing);
         }
     }
 

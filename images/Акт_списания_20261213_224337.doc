@@ -1,0 +1,29 @@
+﻿<html><head><meta charset="utf-8">
+<title>Акт о списании товаров</title>
+<style>
+body { font-family: 'Times New Roman', serif; font-size: 12pt; margin: 30px; }
+h1 { text-align: center; font-size: 16pt; margin-bottom: 10px; }
+.info p { margin: 5px 0; }
+table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+th { border: 1px solid #000; padding: 6px; text-align: center; background: #eee; }
+td { border: 1px solid #000; padding: 6px; }
+.right { text-align: right; } .center { text-align: center; }
+.total { font-size: 14pt; font-weight: bold; margin-top: 20px; text-align: right; }
+.signature { margin-top: 50px; }
+</style></head><body>
+<h1>АКТ О СПИСАНИИ ТОВАРОВ</h1>
+<p class="center">от 13.12.2026</p>
+<div class="info">
+<p><b>Сотрудник:</b> Петров Пётр Петрович</p>
+<p><b>Должность:</b> Товаровед</p>
+</div>
+<table>
+<tr><th>№</th><th>Наименование товара</th><th>Кол-во</th><th>Цена (руб.)</th><th>Сумма (руб.)</th><th>Причина списания</th></tr>
+<tr><td class="center">1</td><td>Акварель медовая 24 цв</td><td class="center">6</td><td class="right">1 250,00</td><td class="right">7 500,00</td><td>Брак</td></tr>
+</table>
+<div class="total">ИТОГО СПИСАНО НА СУММУ: 7 500,00 руб.</div>
+<div class="signature">
+<p>Подпись сотрудника: _______________________</p>
+<p>Подпись руководителя: _______________________</p>
+</div>
+</body></html>

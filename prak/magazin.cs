@@ -303,6 +303,7 @@ namespace prak
             return null;
         }
 
+
         private void StartBlock()
         {
             blockSecondsLeft = 10; 
@@ -323,6 +324,7 @@ namespace prak
                 Msg.Success("Блокировка снята. Попробуйте снова.");
             }
         }
+
 
         private void button2_Click(object sender, EventArgs e)
         {

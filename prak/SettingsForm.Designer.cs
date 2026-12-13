@@ -36,6 +36,8 @@ namespace prak
             this.label3 = new System.Windows.Forms.Label();
             this.textBox3 = new System.Windows.Forms.TextBox();
             this.button1 = new System.Windows.Forms.Button();
+            this.numTimeout = new System.Windows.Forms.NumericUpDown();
+            ((System.ComponentModel.ISupportInitialize)(this.numTimeout)).BeginInit();
             this.SuspendLayout();
             // 
             // textBox1
@@ -104,12 +106,35 @@ namespace prak
             this.button1.UseVisualStyleBackColor = false;
             this.button1.Click += new System.EventHandler(this.button1_Click);
             // 
+            // numTimeout
+            // 
+            this.numTimeout.Location = new System.Drawing.Point(252, 277);
+            this.numTimeout.Maximum = new decimal(new int[] {
+            300,
+            0,
+            0,
+            0});
+            this.numTimeout.Minimum = new decimal(new int[] {
+            10,
+            0,
+            0,
+            0});
+            this.numTimeout.Name = "numTimeout";
+            this.numTimeout.Size = new System.Drawing.Size(120, 20);
+            this.numTimeout.TabIndex = 62;
+            this.numTimeout.Value = new decimal(new int[] {
+            30,
+            0,
+            0,
+            0});
+            // 
             // SettingsForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.Info;
             this.ClientSize = new System.Drawing.Size(660, 450);
+            this.Controls.Add(this.numTimeout);
             this.Controls.Add(this.button1);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.textBox3);
@@ -119,6 +144,7 @@ namespace prak
             this.Controls.Add(this.textBox1);
             this.Name = "SettingsForm";
             this.Text = "SettingsForm";
+            ((System.ComponentModel.ISupportInitialize)(this.numTimeout)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -133,5 +159,6 @@ namespace prak
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.TextBox textBox3;
         private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.NumericUpDown numTimeout;
     }
 }

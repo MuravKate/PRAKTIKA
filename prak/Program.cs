@@ -1,21 +1,40 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace prak
 {
     static class Program
     {
-        /// <summary>
-        /// Главная точка входа для приложения.
-        /// </summary>
         [STAThread]
         static void Main()
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+
+            while (true)
+            {
+                if (DbHelper.TestConnection(out string error))
+                {
+                    break; 
+                }
+                else
+                {
+                    var result = MessageBox.Show(
+                        "Не удалось подключиться к базе данных!\n\nОшибка: " + error +
+                        "\n\nХотите настроить подключение?",
+                        "Ошибка подключения", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
+
+                    if (result == DialogResult.Yes)
+                    {
+                        Application.Run(new SettingsForm());
+                    }
+                    else
+                    {
+                        return;
+                    }
+                }
+            }
+
             Application.Run(new magazin());
         }
     }

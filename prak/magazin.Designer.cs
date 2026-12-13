@@ -149,6 +149,7 @@ namespace prak
             this.button3.TabIndex = 14;
             this.button3.Text = "настройки";
             this.button3.UseVisualStyleBackColor = false;
+            this.button3.Click += new System.EventHandler(this.button3_Click_1);
             // 
             // cbUsers
             // 

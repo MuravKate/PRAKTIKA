@@ -30,7 +30,6 @@ namespace prak
         private void InitializeComponent()
         {
             this.label1 = new System.Windows.Forms.Label();
-            this.dataGridView1 = new System.Windows.Forms.DataGridView();
             this.label2 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
@@ -38,7 +37,7 @@ namespace prak
             this.button4 = new System.Windows.Forms.Button();
             this.comboBox1 = new System.Windows.Forms.ComboBox();
             this.comboBox2 = new System.Windows.Forms.ComboBox();
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
+            this.flpProducts = new System.Windows.Forms.FlowLayoutPanel();
             this.SuspendLayout();
             // 
             // label1
@@ -50,17 +49,6 @@ namespace prak
             this.label1.Size = new System.Drawing.Size(180, 24);
             this.label1.TabIndex = 0;
             this.label1.Text = "Просмотр товаров";
-            // 
-            // dataGridView1
-            // 
-            this.dataGridView1.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.AllCells;
-            this.dataGridView1.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.AllCells;
-            this.dataGridView1.BackgroundColor = System.Drawing.SystemColors.ActiveCaption;
-            this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dataGridView1.Location = new System.Drawing.Point(12, 26);
-            this.dataGridView1.Name = "dataGridView1";
-            this.dataGridView1.Size = new System.Drawing.Size(718, 347);
-            this.dataGridView1.TabIndex = 1;
             // 
             // label2
             // 
@@ -130,12 +118,22 @@ namespace prak
             this.comboBox2.Size = new System.Drawing.Size(611, 21);
             this.comboBox2.TabIndex = 24;
             // 
+            // flpProducts
+            // 
+            this.flpProducts.AutoScroll = true;
+            this.flpProducts.Location = new System.Drawing.Point(0, 0);
+            this.flpProducts.Name = "flpProducts";
+            this.flpProducts.Padding = new System.Windows.Forms.Padding(10);
+            this.flpProducts.Size = new System.Drawing.Size(774, 406);
+            this.flpProducts.TabIndex = 25;
+            // 
             // prosmotr_tovarov
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.Info;
             this.ClientSize = new System.Drawing.Size(774, 632);
+            this.Controls.Add(this.flpProducts);
             this.Controls.Add(this.comboBox2);
             this.Controls.Add(this.comboBox1);
             this.Controls.Add(this.button4);
@@ -143,7 +141,6 @@ namespace prak
             this.Controls.Add(this.label4);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.label2);
-            this.Controls.Add(this.dataGridView1);
             this.Controls.Add(this.label1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
@@ -151,7 +148,6 @@ namespace prak
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "prosmotr_tovarov";
             this.Load += new System.EventHandler(this.prosmotr_tovarov_Load);
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -160,7 +156,6 @@ namespace prak
         #endregion
 
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.DataGridView dataGridView1;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label4;
@@ -168,5 +163,6 @@ namespace prak
         private System.Windows.Forms.Button button4;
         private System.Windows.Forms.ComboBox comboBox1;
         private System.Windows.Forms.ComboBox comboBox2;
+        private System.Windows.Forms.FlowLayoutPanel flpProducts;
     }
 }

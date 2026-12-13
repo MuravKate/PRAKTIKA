@@ -17,13 +17,12 @@ namespace prak
         private decimal orderTotal = 0m;
         private int itemsCount = 0;
         private decimal prepayment = 0m;
-        private decimal discountPercent = 0m;
         private decimal extraCosts = 0m;
+        private decimal totalVolumeDiscount = 0m; // ★ Сюда собираем сумму скидок за объем
 
         private int originalStatusId = 0;
         private decimal originalExtraCosts = 0m;
         private bool orderLocked = false;
-        private const decimal MondayDiscountPercent = 5m;
 
         public prosmotr_zakaza() : this(1, "prodavec", null) { }
         public prosmotr_zakaza(int orderId) : this(orderId, "prodavec", null) { }
@@ -131,9 +130,11 @@ namespace prak
             catch (Exception ex) { Msg.Error("Ошибка чтения заказа:\n" + ex.Message); }
         }
 
-        // ★ ИЗМЕНЕНО: Теперь подтягиваем остаток на складе для расчета скидки
+        // ★ Загрузка товаров и расчет скидки за объем
         private void LoadItems()
         {
+            totalVolumeDiscount = 0m; // Сбрасываем скидку перед пересчетом
+
             try
             {
                 using (var conn = new MySqlConnection(DbHelper.GetConnectionString()))
@@ -155,11 +156,10 @@ namespace prak
                     var t = new DataTable();
                     adapter.Fill(t);
 
-                    // Добавляем визуальную колонку для скидки
                     if (!t.Columns.Contains("Скидка"))
                         t.Columns.Add("Скидка", typeof(string));
 
-                    // Считаем скидку за объем
+                    // Считаем скидку на каждый товар в зависимости от остатка
                     foreach (DataRow row in t.Rows)
                     {
                         int stockQty = Convert.ToInt32(row["StockQty"]);
@@ -171,8 +171,11 @@ namespace prak
                         if (disc > 0)
                         {
                             decimal oldSum = Convert.ToDecimal(row["Сумма"]);
-                            // Пересчитываем сумму с учетом скидки
-                            row["Сумма"] = oldSum * (1 - disc / 100m);
+                            decimal newSum = oldSum * (1 - disc / 100m);
+
+                            totalVolumeDiscount += (oldSum - newSum); // Копим сумму скидки
+
+                            row["Сумма"] = newSum;
                             row["Скидка"] = $"-{disc}%";
                         }
                         else
@@ -181,11 +184,10 @@ namespace prak
                         }
                     }
 
-                    t.Columns.Remove("StockQty"); // Скрываем техническую колонку
+                    t.Columns.Remove("StockQty");
 
                     dataGridView1.DataSource = t;
 
-                    // Перемещаем колонку скидки перед колонкой "Сумма"
                     if (dataGridView1.Columns.Contains("Скидка"))
                         dataGridView1.Columns["Скидка"].DisplayIndex = 3;
 
@@ -198,6 +200,7 @@ namespace prak
             catch (Exception ex) { Msg.Error("Ошибка чтения позиций заказа:\n" + ex.Message); }
         }
 
+        // ★ Пересчет итогов (убрана скидка по понедельникам)
         private void RecalcTotals()
         {
             decimal subtotal = 0m;
@@ -210,27 +213,24 @@ namespace prak
                 }
             }
 
-            discountPercent = (DateTime.Today.DayOfWeek == DayOfWeek.Monday) ? MondayDiscountPercent : 0m;
+            // Итог = сумма товаров (уже со скидками) + доп. расходы
+            orderTotal = subtotal + extraCosts;
 
-            decimal baseTotal = subtotal + extraCosts;
-            decimal discountAmount = baseTotal * (discountPercent / 100m);
-            orderTotal = baseTotal - discountAmount;
+            label18.Text = orderTotal.ToString("F2");
+            label16.Text = prepayment.ToString("F2");
+            label17.Text = itemsCount.ToString();
 
-            label18.Text = orderTotal.ToString("F2"); 
-            label16.Text = prepayment.ToString("F2"); 
-
-            if (discountPercent > 0)
+            // Вывод общей суммы скидок в label15
+            if (totalVolumeDiscount > 0)
             {
-                label15.Text = $"{discountPercent}% (-{discountAmount:F2} руб.)";
-                label15.ForeColor = System.Drawing.Color.DarkRed; 
+                label15.Text = $"{totalVolumeDiscount:F2} руб.";
+                label15.ForeColor = System.Drawing.Color.DarkRed;
             }
             else
             {
-                label15.Text = "0%";
+                label15.Text = "0.00 руб.";
                 label15.ForeColor = System.Drawing.Color.Black;
             }
-
-            label17.Text = itemsCount.ToString(); 
         }
 
         private void textBox1_TextChanged(object sender, EventArgs e)
@@ -347,7 +347,7 @@ namespace prak
         }
 
         // =========================================================
-        // Генерация чека в Word (с учетом всех скидок)
+        // Генерация чека в Word
         // =========================================================
         private class ReceiptData
         {
@@ -358,7 +358,6 @@ namespace prak
             public string Seller = "";
             public string Status = "";
             public decimal Total;
-            public decimal MondayDiscount;
             public decimal ExtraCosts;
             public List<ReceiptItem> Items = new List<ReceiptItem>();
         }
@@ -433,7 +432,6 @@ namespace prak
                     }
                 }
             }
-            result.MondayDiscount = discountPercent; // Берем скидку понедельника из текущего состояния
             result.ExtraCosts = extraCosts;
             return result;
         }
@@ -454,7 +452,6 @@ namespace prak
             sb.AppendLine("td { padding: 6px; border-bottom: 1px dotted #666; }");
             sb.AppendLine(".right { text-align: right; } .center { text-align: center; }");
             sb.AppendLine(".total { font-size: 14pt; font-weight: bold; margin-top: 20px; text-align: right; }");
-            sb.AppendLine(".discount { color: #c00; margin-top: 10px; text-align: right; }");
             sb.AppendLine(".signature { margin-top: 60px; }");
             sb.AppendLine(".signature p { margin: 25px 0; }");
             sb.AppendLine("</style></head><body>");
@@ -474,7 +471,6 @@ namespace prak
             foreach (var item in order.Items)
             {
                 i++;
-                // Если есть скидка на товар, выводим ее в скобках
                 string discStr = item.DiscountPercent > 0 ? $" <span style='color:#c00;'>(скидка {item.DiscountPercent}%)</span>" : "";
 
                 sb.AppendLine($"<tr><td class=\"center\">{i}</td>" +
@@ -484,9 +480,6 @@ namespace prak
                               $"<td class=\"right\">{item.Total.ToString("N2", ru)}</td></tr>");
             }
             sb.AppendLine("</table>");
-
-            if (order.MondayDiscount > 0)
-                sb.AppendLine($"<p class=\"discount\">Скидка по понедельникам ({order.MondayDiscount:F0}%)</p>");
 
             if (order.ExtraCosts > 0)
                 sb.AppendLine($"<p class=\"right\">Доп. расходы: {order.ExtraCosts.ToString("N2", ru)} ₽</p>");

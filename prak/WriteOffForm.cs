@@ -80,74 +80,7 @@ namespace prak
         // =========================================================
         private void btnWriteOff_Click(object sender, EventArgs e)
         {
-            if (cbProducts.SelectedItem == null) { Msg.Warning("Выберите товар."); return; }
-            if (numQuantity.Value <= 0) { Msg.Warning("Укажите количество."); return; }
-
-            DataRowView drv = cbProducts.SelectedItem as DataRowView;
-            int productId = Convert.ToInt32(drv["id"]);
-            string productName = drv["name"].ToString();
-            int qty = (int)numQuantity.Value;
-            decimal price = Convert.ToDecimal(drv["price"]);
-            decimal totalCost = price * qty;
-            string reason = cbReasons.Text;
-
-            if (!Msg.Confirm($"Списать {qty} шт. товара «{productName}» на сумму {totalCost:F2} руб.?")) return;
-
-            try
-            {
-                using (var conn = new MySqlConnection(DbHelper.GetConnectionString()))
-                {
-                    conn.Open();
-                    using (var tx = conn.BeginTransaction())
-                    {
-                        try
-                        {
-                            // 1. Записываем в историю списаний
-                            string sqlInsert = @"INSERT INTO WriteOff (user_id, product_id, quantity, reason, total_cost, write_off_date) 
-                                                 VALUES (@u, @p, @q, @r, @t, NOW())";
-                            using (var cmd = new MySqlCommand(sqlInsert, conn, tx))
-                            {
-                                cmd.Parameters.AddWithValue("@u", CurrentUser.Id);
-                                cmd.Parameters.AddWithValue("@p", productId);
-                                cmd.Parameters.AddWithValue("@q", qty);
-                                cmd.Parameters.AddWithValue("@r", reason);
-                                cmd.Parameters.AddWithValue("@t", totalCost);
-                                cmd.ExecuteNonQuery();
-                            }
-
-                            // 2. Уменьшаем остаток на складе
-                            string sqlUpdate = "UPDATE Product SET quantity = quantity - @q WHERE id = @p";
-                            using (var cmd = new MySqlCommand(sqlUpdate, conn, tx))
-                            {
-                                cmd.Parameters.AddWithValue("@q", qty);
-                                cmd.Parameters.AddWithValue("@p", productId);
-                                cmd.ExecuteNonQuery();
-                            }
-
-                            tx.Commit();
-                        }
-                        catch (Exception ex)
-                        {
-                            tx.Rollback();
-                            throw new Exception("Ошибка транзакции: " + ex.Message);
-                        }
-                    }
-                }
-
-                // Добавляем в текущий акт для печати
-                currentActItems.Add(new ActItem
-                {
-                    Name = productName,
-                    Quantity = qty,
-                    Price = price,
-                    Total = totalCost,
-                    Reason = reason
-                });
-
-                Msg.Success("Товар успешно списан!");
-                LoadProducts(); // Обновляем список (остатки изменились)
-            }
-            catch (Exception ex) { Msg.Error("Ошибка списания:\n" + ex.Message); }
+            
         }
 
         // =========================================================
@@ -155,53 +88,7 @@ namespace prak
         // =========================================================
         private void btnPrintAct_Click(object sender, EventArgs e)
         {
-            // Берем либо текущие списания за сессию, либо всё за сегодня
-            // Для надежности сделаем запрос всех списаний за сегодняшний день
-            List<ActItem> actItems = new List<ActItem>();
-            decimal totalSum = 0;
-
-            try
-            {
-                using (var conn = new MySqlConnection(DbHelper.GetConnectionString()))
-                {
-                    conn.Open();
-                    string sql = @"
-                        SELECT p.name, w.quantity, p.price, w.total_cost, w.reason
-                        FROM WriteOff w
-                        JOIN Product p ON p.id = w.product_id
-                        WHERE DATE(w.write_off_date) = CURDATE() AND w.user_id = @uid";
-
-                    using (var cmd = new MySqlCommand(sql, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@uid", CurrentUser.Id);
-                        using (var rd = cmd.ExecuteReader())
-                        {
-                            while (rd.Read())
-                            {
-                                var item = new ActItem
-                                {
-                                    Name = rd["name"].ToString(),
-                                    Quantity = Convert.ToInt32(rd["quantity"]),
-                                    Price = Convert.ToDecimal(rd["price"]),
-                                    Total = Convert.ToDecimal(rd["total_cost"]),
-                                    Reason = rd["reason"].ToString()
-                                };
-                                actItems.Add(item);
-                                totalSum += item.Total;
-                            }
-                        }
-                    }
-                }
-
-                if (actItems.Count == 0)
-                {
-                    Msg.Warning("Сегодня вы еще не списывали товары.");
-                    return;
-                }
-
-                GenerateWordAct(actItems, totalSum);
-            }
-            catch (Exception ex) { Msg.Error("Ошибка создания акта:\n" + ex.Message); }
+          
         }
 
         private void GenerateWordAct(List<ActItem> items, decimal totalSum)
@@ -272,6 +159,134 @@ namespace prak
         }
 
         private void btnBack_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            if (cbProducts.SelectedItem == null) { Msg.Warning("Выберите товар."); return; }
+            if (numQuantity.Value <= 0) { Msg.Warning("Укажите количество."); return; }
+
+            DataRowView drv = cbProducts.SelectedItem as DataRowView;
+            int productId = Convert.ToInt32(drv["id"]);
+            string productName = drv["name"].ToString();
+            int qty = (int)numQuantity.Value;
+            decimal price = Convert.ToDecimal(drv["price"]);
+            decimal totalCost = price * qty;
+            string reason = cbReasons.Text;
+
+            if (!Msg.Confirm($"Списать {qty} шт. товара «{productName}» на сумму {totalCost:F2} руб.?")) return;
+
+            try
+            {
+                using (var conn = new MySqlConnection(DbHelper.GetConnectionString()))
+                {
+                    conn.Open();
+                    using (var tx = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            // 1. Записываем в историю списаний
+                            string sqlInsert = @"INSERT INTO WriteOff (user_id, product_id, quantity, reason, total_cost, write_off_date) 
+                                                 VALUES (@u, @p, @q, @r, @t, NOW())";
+                            using (var cmd = new MySqlCommand(sqlInsert, conn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@u", CurrentUser.Id);
+                                cmd.Parameters.AddWithValue("@p", productId);
+                                cmd.Parameters.AddWithValue("@q", qty);
+                                cmd.Parameters.AddWithValue("@r", reason);
+                                cmd.Parameters.AddWithValue("@t", totalCost);
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            // 2. Уменьшаем остаток на складе
+                            string sqlUpdate = "UPDATE Product SET quantity = quantity - @q WHERE id = @p";
+                            using (var cmd = new MySqlCommand(sqlUpdate, conn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@q", qty);
+                                cmd.Parameters.AddWithValue("@p", productId);
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            tx.Commit();
+                        }
+                        catch (Exception ex)
+                        {
+                            tx.Rollback();
+                            throw new Exception("Ошибка транзакции: " + ex.Message);
+                        }
+                    }
+                }
+
+                // Добавляем в текущий акт для печати
+                currentActItems.Add(new ActItem
+                {
+                    Name = productName,
+                    Quantity = qty,
+                    Price = price,
+                    Total = totalCost,
+                    Reason = reason
+                });
+
+                Msg.Success("Товар успешно списан!");
+                LoadProducts(); // Обновляем список (остатки изменились)
+            }
+            catch (Exception ex) { Msg.Error("Ошибка списания:\n" + ex.Message); }
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            // Берем либо текущие списания за сессию, либо всё за сегодня
+            // Для надежности сделаем запрос всех списаний за сегодняшний день
+            List<ActItem> actItems = new List<ActItem>();
+            decimal totalSum = 0;
+
+            try
+            {
+                using (var conn = new MySqlConnection(DbHelper.GetConnectionString()))
+                {
+                    conn.Open();
+                    string sql = @"
+                        SELECT p.name, w.quantity, p.price, w.total_cost, w.reason
+                        FROM WriteOff w
+                        JOIN Product p ON p.id = w.product_id
+                        WHERE DATE(w.write_off_date) = CURDATE() AND w.user_id = @uid";
+
+                    using (var cmd = new MySqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@uid", CurrentUser.Id);
+                        using (var rd = cmd.ExecuteReader())
+                        {
+                            while (rd.Read())
+                            {
+                                var item = new ActItem
+                                {
+                                    Name = rd["name"].ToString(),
+                                    Quantity = Convert.ToInt32(rd["quantity"]),
+                                    Price = Convert.ToDecimal(rd["price"]),
+                                    Total = Convert.ToDecimal(rd["total_cost"]),
+                                    Reason = rd["reason"].ToString()
+                                };
+                                actItems.Add(item);
+                                totalSum += item.Total;
+                            }
+                        }
+                    }
+                }
+
+                if (actItems.Count == 0)
+                {
+                    Msg.Warning("Сегодня вы еще не списывали товары.");
+                    return;
+                }
+
+                GenerateWordAct(actItems, totalSum);
+            }
+            catch (Exception ex) { Msg.Error("Ошибка создания акта:\n" + ex.Message); }
+        }
+
+        private void button3_Click(object sender, EventArgs e)
         {
             new tovaroved().Show();
             this.Close();

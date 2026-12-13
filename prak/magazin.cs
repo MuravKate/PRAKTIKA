@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data; // Для DataTable
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -11,12 +12,12 @@ namespace prak
 {
     public partial class magazin : Form
     {
-        private readonly string ConnectionString = DbHelper.GetConnectionString();
-        private readonly string ConnectionString2 = DbHelper.GetServerOnlyString();
         private int failedAttempts = 0;
         private Timer blockTimer = new Timer();
         private int blockSecondsLeft = 0;
-        private readonly string[] captchaAnswers = { "A7K2", "AB12", "A7B2" };
+
+        // Задание 03: 5 вариантов капчи
+        private readonly string[] captchaAnswers = { "A7K2", "AB12", "A7B2", "X9Z1", "M4N8" };
         private string currentCaptchaAnswer = "";
         private bool captchaRequired = false;
         private Random rnd = new Random();
@@ -25,30 +26,9 @@ namespace prak
         {
             InitializeComponent();
 
-            textBox1.MaxLength = 32;
-            textBox1.KeyPress += (s, ev) =>
-            {
-                char c = ev.KeyChar;
-                if (char.IsControl(c)) return;
-                bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
-                if (!ok) ev.Handled = true;
-            };
-
-            textBox2.MaxLength = 64;
-            textBox2.UseSystemPasswordChar = true;
-            textBox2.KeyPress += (s, ev) =>
-            {
-                if (ev.KeyChar == (char)Keys.Space) ev.Handled = true;
-            };
-
-            textBox3.MaxLength = 6;
-            textBox3.KeyPress += (s, ev) =>
-            {
-                char c = ev.KeyChar;
-                if (char.IsControl(c)) return;
-                bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
-                if (!ok) ev.Handled = true;
-            };
+            // Скрываем старое поле логина, если оно осталось в дизайнере
+            textBox2.UseSystemPasswordChar = true; // Скрытие пароля
+            textBox2.KeyPress += (s, ev) => { if (ev.KeyChar == (char)Keys.Space) ev.Handled = true; };
 
             blockTimer.Interval = 1000;
             blockTimer.Tick += BlockTimer_Tick;
@@ -56,6 +36,53 @@ namespace prak
             label3.Visible = false;
             pictureBox2.Visible = false;
             textBox3.Visible = false;
+
+            this.Load += Magazin_Load;
+        }
+
+        private void Magazin_Load(object sender, EventArgs e)
+        {
+            LoadUsers();
+        }
+
+        // Загрузка пользователей в ComboBox
+        private void LoadUsers()
+        {
+            try
+            {
+                DataTable dt = new DataTable();
+                dt.Columns.Add("login", typeof(string));
+                dt.Columns.Add("display", typeof(string));
+
+                // 1. Добавляем админа по умолчанию (Задание 02: admin/admin)
+                dt.Rows.Add("admin", "Системный администратор (admin)");
+
+                // 2. Загружаем остальных из БД
+                using (var conn = new MySqlConnection(DbHelper.GetConnectionString()))
+                {
+                    conn.Open();
+                    var cmd = new MySqlCommand("SELECT login, full_name FROM `User` ORDER BY full_name", conn);
+                    using (var rd = cmd.ExecuteReader())
+                    {
+                        while (rd.Read())
+                        {
+                            string login = rd["login"].ToString();
+                            string name = rd["full_name"].ToString();
+                            dt.Rows.Add(login, $"{name} ({login})");
+                        }
+                    }
+                }
+
+                cbUsers.DataSource = dt;
+                cbUsers.DisplayMember = "display"; // Показываем ФИО
+                cbUsers.ValueMember = "login";     // Внутри храним логин для БД
+                cbUsers.DropDownStyle = ComboBoxStyle.DropDownList;
+                cbUsers.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                Msg.Error("Ошибка загрузки пользователей:\n" + ex.Message);
+            }
         }
 
         private void GenerateCaptcha()
@@ -91,11 +118,12 @@ namespace prak
             if (pictureBox2.Image != null) { pictureBox2.Image.Dispose(); pictureBox2.Image = null; }
         }
 
+        // Проверка БД перед входом (Задание 01)
         private bool CheckDatabaseReady()
         {
             try
             {
-                using (var conn = new MySqlConnection(ConnectionString))
+                using (var conn = new MySqlConnection(DbHelper.GetConnectionString()))
                 {
                     conn.Open();
                     using (var cmd = new MySqlCommand("SELECT COUNT(*) FROM Role", conn))
@@ -109,16 +137,12 @@ namespace prak
             {
                 if (ex.Number == 1045)
                 {
-                    Msg.Error("Ошибка доступа к MySQL!\n\n" +
-                              "В коде формы magazin.cs указан неверный пароль от базы данных.\n" +
-                              "Откройте код и проверьте константы ConnectionString и ServerOnlyConnectionString.\n\n" +
-                              "Детали ошибки:\n" + ex.Message);
+                    Msg.Error("Ошибка доступа к MySQL!\nПроверьте настройки подключения.");
                     return false;
                 }
-
                 if (ex.Number != 1049 && ex.Number != 1146)
                 {
-                    Msg.Error($"Ошибка подключения к MySQL (Код {ex.Number}):\n" + ex.Message);
+                    Msg.Error($"Ошибка подключения (Код {ex.Number}):\n" + ex.Message);
                     return false;
                 }
             }
@@ -128,11 +152,7 @@ namespace prak
                 return false;
             }
 
-            if (!Msg.Confirm(
-                "База данных не найдена или повреждена.\n\n" +
-                "⚡ Восстановить из встроенного скрипта?\n\n" +
-                "Существующие данные НЕ удаляются — будут созданы\n" +
-                "только отсутствующие таблицы и базовые записи."))
+            if (!Msg.Confirm("База данных не найдена или повреждена.\n⚡ Восстановить из встроенного скрипта?"))
                 return false;
 
             if (!TryEmergencyRestore(out var log))
@@ -141,89 +161,40 @@ namespace prak
                 return false;
             }
 
-            Msg.Success(
-                "✓ БД успешно восстановлена.\n\n" +
-                "Вход:\n" +
-                "• admin / 1234\n" +
-                "• tovaroved / 1234\n" +
-                "• prodavec / 1234");
-
+            Msg.Success("✓ БД успешно восстановлена.\nВход: admin / 1234");
             return true;
         }
 
+        // Экстренное восстановление (Задание 01)
         private bool TryEmergencyRestore(out string log)
         {
             log = "";
             try
             {
                 string script = LoadEmergencyScript();
-                if (string.IsNullOrWhiteSpace(script))
-                {
-                    log = "Встроенный скрипт пуст.";
-                    return false;
-                }
+                if (string.IsNullOrWhiteSpace(script)) { log = "Скрипт пуст."; return false; }
 
-                using (var conn = new MySqlConnection(ConnectionString2))
+                using (var conn = new MySqlConnection(DbHelper.GetServerOnlyString()))
                 {
                     conn.Open();
-
                     using (var cmd = new MySqlCommand("CREATE DATABASE IF NOT EXISTS `drawing_shop_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;", conn))
-                    {
                         cmd.ExecuteNonQuery();
-                    }
 
                     conn.ChangeDatabase("drawing_shop_db");
-
-                    var lines = script.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
-                    var cleanScript = new StringBuilder();
-                    foreach (var line in lines)
-                    {
-                        string trimmed = line.Trim();
-                        if (trimmed.StartsWith("CREATE DATABASE", StringComparison.OrdinalIgnoreCase)) continue;
-                        if (trimmed.StartsWith("USE ", StringComparison.OrdinalIgnoreCase)) continue;
-                        cleanScript.AppendLine(line);
-                    }
-
-                    var ms = new MySqlScript(conn, cleanScript.ToString());
+                    var ms = new MySqlScript(conn, script);
                     ms.Execute();
                 }
-
-                log = "Скрипт выполнен успешно.";
+                log = "Успешно.";
                 return true;
             }
-            catch (MySqlException ex)
-            {
-                if (ex.Number == 1045) log = "Ошибка доступа (Access Denied). Проверьте пароль от MySQL.";
-                else if (ex.Number == 1049) log = "Не удалось создать базу данных. Убедитесь, что у пользователя root есть права на это.";
-                else log = $"Ошибка MySQL ({ex.Number}): {ex.Message}";
-                return false;
-            }
-            catch (Exception ex)
-            {
-                log = "Общая ошибка: " + ex.Message;
-                return false;
-            }
-        }
-        private void button2_Click(object sender, EventArgs e)
-        {
-            if (MessageBox.Show("Вы уверены, что хотите выйти?", "Выход", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.Yes)
-            {
-                Application.Exit();
-            }
+            catch (Exception ex) { log = ex.Message; return false; }
         }
 
         private static string LoadEmergencyScript()
         {
             var asm = Assembly.GetExecutingAssembly();
-            string resourceName = asm.GetManifestResourceNames()
-                .FirstOrDefault(n => n.EndsWith(".sql", StringComparison.OrdinalIgnoreCase));
-
-            if (string.IsNullOrEmpty(resourceName))
-                throw new Exception(
-                    "Встроенный SQL-скрипт не найден.\n" +
-                    "Проверьте, что Script_emergency.sql добавлен как Embedded Resource.\n\n" +
-                    "Найденные ресурсы:\n" +
-                    string.Join("\n", asm.GetManifestResourceNames()));
+            string resourceName = asm.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith(".sql", StringComparison.OrdinalIgnoreCase));
+            if (string.IsNullOrEmpty(resourceName)) throw new Exception("SQL-скрипт не найден (Embedded Resource).");
 
             using (var stream = asm.GetManifestResourceStream(resourceName))
             using (var reader = new StreamReader(stream, Encoding.UTF8))
@@ -234,26 +205,13 @@ namespace prak
         {
             if (!CheckDatabaseReady()) return;
 
-            string login = textBox1.Text.Trim();
+            // Берем логин из скрытого ValueMember ComboBox
+            string login = cbUsers.SelectedValue?.ToString();
             string password = textBox2.Text;
 
             if (string.IsNullOrEmpty(login) || string.IsNullOrEmpty(password))
             {
-                Msg.Warning("Заполните логин и пароль!");
-                return;
-            }
-
-            if (login.Length < 4 || login.Length > 32)
-            {
-                Msg.Warning("Логин должен содержать от 4 до 32 символов!");
-                textBox1.Focus();
-                return;
-            }
-
-            if (password.Length < 4 || password.Length > 64)
-            {
-                Msg.Warning("Пароль должен содержать от 4 до 64 символов!");
-                textBox2.Focus();
+                Msg.Warning("Выберите пользователя и введите пароль!");
                 return;
             }
 
@@ -269,7 +227,7 @@ namespace prak
                 {
                     failedAttempts++;
                     Msg.Warning($"Неверная капча. Попытка {failedAttempts}. " +
-                                (failedAttempts >= 2 ? "Блокировка на 15 сек." : ""));
+                                (failedAttempts >= 2 ? "Блокировка на 10 сек." : ""));
                     if (failedAttempts >= 2) StartBlock();
                     else GenerateCaptcha();
                     return;
@@ -297,23 +255,22 @@ namespace prak
                 { new prodavec().Show(); this.Hide(); }
                 else
                 {
-                    Msg.Error($"Неизвестная роль: «{role}»\n" +
-                              "Проверьте таблицу Role: permissions должно быть " +
-                              "«Администратор», «Товаровед» или «Продавец».");
+                    Msg.Error($"Неизвестная роль: «{role}»");
                 }
             }
             else
             {
                 failedAttempts++;
 
-                string message = failedAttempts == 1
-                    ? "Неверный логин или пароль. Попытка 1. Теперь потребуется ввести капчу."
-                    : $"Неверный логин или пароль. Попытка {failedAttempts}. Блокировка на 15 секунд.";
+                // Текст ошибки из ТЗ (Задание 02)
+                string message = "Вы ввели неверный логин или пароль. Пожалуйста, проверьте ещё раз введенные данные.";
+
+                if (failedAttempts > 1)
+                    message += $"\nПопытка {failedAttempts}. Блокировка на 10 секунд.";
 
                 Msg.Warning(message);
-                textBox1.Clear();
                 textBox2.Clear();
-                textBox1.Focus();
+                textBox2.Focus();
 
                 GenerateCaptcha();
                 if (failedAttempts >= 2) StartBlock();
@@ -322,9 +279,17 @@ namespace prak
 
         private (int Id, string FullName, string Role)? TryAuthenticate(string login, string password)
         {
+            // 1. Проверка "админа по умолчанию" (которого нет в БД)
+            if (login == "admin" && password == "admin")
+            {
+                return (0, "Системный администратор", "Администратор");
+            }
+
+            // 2. Проверка через БД (Задание 02: SHA256)
             try
             {
-                using (var conn = new MySqlConnection(ConnectionString))
+                string hashedPassword = HashHelper.GetHash(password);
+                using (var conn = new MySqlConnection(DbHelper.GetConnectionString()))
                 {
                     conn.Open();
                     using (var cmd = new MySqlCommand(@"
@@ -334,14 +299,12 @@ namespace prak
                         WHERE u.login = @l AND u.password = @p", conn))
                     {
                         cmd.Parameters.AddWithValue("@l", login);
-                        cmd.Parameters.AddWithValue("@p", password);
+                        cmd.Parameters.AddWithValue("@p", hashedPassword); // Сравниваем хеши
 
                         using (var rd = cmd.ExecuteReader())
                         {
                             if (rd.Read())
-                                return (Convert.ToInt32(rd["id"]),
-                                        rd["full_name"].ToString(),
-                                        rd["permissions"].ToString());
+                                return (Convert.ToInt32(rd["id"]), rd["full_name"].ToString(), rd["permissions"].ToString());
                         }
                     }
                 }
@@ -355,10 +318,10 @@ namespace prak
 
         private void StartBlock()
         {
-            blockSecondsLeft = 15;
-            Msg.Warning("Система заблокирована на 15 секунд.");
+            blockSecondsLeft = 10; // Задание 03: блокировка на 10 секунд
+            Msg.Warning("Система заблокирована на 10 секунд.");
 
-            textBox1.Enabled = textBox2.Enabled = textBox3.Enabled = button1.Enabled = false;
+            cbUsers.Enabled = textBox2.Enabled = textBox3.Enabled = button1.Enabled = false;
             blockTimer.Start();
         }
 
@@ -368,11 +331,20 @@ namespace prak
             if (blockSecondsLeft <= 0)
             {
                 blockTimer.Stop();
-                textBox1.Enabled = textBox2.Enabled = textBox3.Enabled = button1.Enabled = true;
-                textBox1.Clear(); textBox2.Clear(); textBox3.Clear();
+                cbUsers.Enabled = textBox2.Enabled = textBox3.Enabled = button1.Enabled = true;
+                textBox2.Clear(); textBox3.Clear();
                 Msg.Success("Блокировка снята. Попробуйте снова.");
             }
         }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            if (MessageBox.Show("Вы уверены, что хотите выйти?", "Выход", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
+        }
+
 
         private void button3_Click(object sender, EventArgs e)
         {

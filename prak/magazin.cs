@@ -373,5 +373,11 @@ namespace prak
                 Msg.Success("Блокировка снята. Попробуйте снова.");
             }
         }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            SettingsForm sf = new SettingsForm();
+            sf.Show();
+        }
     }
 }

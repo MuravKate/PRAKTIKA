@@ -94,6 +94,26 @@ namespace prak
     // =========================================================
     // ЗАДАНИЕ 04: Блокировка при неактивности (30 сек)
     // =========================================================
+    public static class AppSettings
+    {
+        private static string configPath = Path.Combine(Application.StartupPath, "timeout.txt");
+
+        public static int GetIdleTimeout()
+        {
+            if (File.Exists(configPath))
+            {
+                if (int.TryParse(File.ReadAllText(configPath), out int result) && result > 0)
+                    return result;
+            }
+            return 30; // По умолчанию 30 секунд (по ТЗ)
+        }
+
+        public static void SaveIdleTimeout(int seconds)
+        {
+            File.WriteAllText(configPath, seconds.ToString());
+        }
+    }
+
     public class BaseForm : Form
     {
         private Timer idleTimer;

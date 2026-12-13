@@ -283,9 +283,7 @@ namespace prak
 
         private void button3_Click(object sender, EventArgs e)
         {
-            SettingsForm sf = new SettingsForm();
-            sf.Show();
-            this.Close();
+     
         }
 
         private (int Id, string FullName, string Role)? TryAuthenticate(string login, string password)
@@ -346,6 +344,12 @@ namespace prak
                 textBox2.Clear(); textBox3.Clear();
                 Msg.Success("Блокировка снята. Попробуйте снова.");
             }
+        }
+
+        private void button3_Click_1(object sender, EventArgs e)
+        {
+            SettingsForm sf = new SettingsForm();
+            sf.Show();
         }
     }
 }

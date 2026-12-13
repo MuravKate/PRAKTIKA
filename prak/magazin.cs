@@ -287,6 +287,11 @@ namespace prak
             sf.Show();
         }
 
+        private void button2_Click(object sender, EventArgs e)
+        {
+            Application.Exit();
+        }
+
         // Заглушки для методов из 1 задания (БД), чтобы код компилировался
         private bool CheckDatabaseReady() { return true; }
         private bool TryEmergencyRestore(out string log) { log = ""; return true; }

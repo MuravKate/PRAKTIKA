@@ -1,7 +1,7 @@
 ﻿
 namespace prak
 {
-    partial class SettingsForm
+    partial class SettingsForm : BaseForm
     {
         /// <summary>
         /// Required designer variable.

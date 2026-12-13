@@ -1,7 +1,7 @@
 ﻿
 namespace prak
 {
-    partial class prosmotr_tovarov
+    partial class prosmotr_tovarov : BaseForm
     {
         /// <summary>
         /// Required designer variable.

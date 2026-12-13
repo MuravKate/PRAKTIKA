@@ -1,6 +1,6 @@
 ﻿namespace prak
 {
-    partial class administrator
+    partial class administrator : BaseForm
     {
         /// <summary>
         /// Required designer variable.

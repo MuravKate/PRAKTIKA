@@ -1,7 +1,7 @@
 ﻿
 namespace prak
 {
-    partial class nov_zakaz
+    partial class nov_zakaz : BaseForm
     {
         /// <summary>
         /// Required designer variable.

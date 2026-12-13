@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 namespace prak
 {
-    public partial class tovaroved : Form
+    public partial class tovaroved : BaseForm
     {
         public tovaroved()
         {

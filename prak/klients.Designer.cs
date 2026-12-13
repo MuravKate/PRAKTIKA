@@ -1,6 +1,6 @@
 ﻿namespace prak
 {
-    partial class klients
+    partial class klients : BaseForm
     {
         private System.ComponentModel.IContainer components = null;
 

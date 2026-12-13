@@ -11,7 +11,7 @@ using System.Windows.Forms;
 
 namespace prak
 {
-    public partial class SettingsForm : Form
+    public partial class SettingsForm : BaseForm
     {
         public SettingsForm()
         {

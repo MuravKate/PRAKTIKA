@@ -9,7 +9,7 @@ using MySql.Data.MySqlClient;
 
 namespace prak
 {
-    public partial class specvozmcs : Form
+    public partial class specvozmcs : BaseForm
     {
         private readonly string ConnectionString = DbHelper.GetConnectionString();
 

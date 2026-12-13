@@ -1,7 +1,7 @@
 ﻿namespace prak
 {
-    partial class prodavec
-    {
+    partial class prodavec : BaseForm
+    { 
         /// <summary>
         /// Required designer variable.
         /// </summary>

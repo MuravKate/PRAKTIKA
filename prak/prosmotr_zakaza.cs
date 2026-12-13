@@ -7,7 +7,7 @@ using MySql.Data.MySqlClient;
 
 namespace prak
 {
-    public partial class prosmotr_zakaza : Form
+    public partial class prosmotr_zakaza : BaseForm
     {
         private readonly string ConnectionString = DbHelper.GetConnectionString();
 

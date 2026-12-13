@@ -1,6 +1,6 @@
 ﻿namespace prak
 {
-    partial class ychet_zakazov
+    partial class ychet_zakazov : BaseForm
     {
         private System.ComponentModel.IContainer components = null;
 

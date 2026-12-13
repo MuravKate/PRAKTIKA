@@ -8,7 +8,7 @@ using MySql.Data.MySqlClient;
 
 namespace prak
 {
-    public partial class prosmotr_tovarov : Form
+    public partial class prosmotr_tovarov : BaseForm
     {
         private readonly string ConnectionString = DbHelper.GetConnectionString();
         private int currentPage = 1;

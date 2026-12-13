@@ -8,7 +8,7 @@ using MySql.Data.MySqlClient;
 
 namespace prak
 {
-    public partial class tovar : Form
+    public partial class tovar : BaseForm
     {
         private readonly string ConnectionString = DbHelper.GetConnectionString();
         private NumericUpDown numQty, numPrice;

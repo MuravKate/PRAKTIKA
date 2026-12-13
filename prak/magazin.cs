@@ -16,7 +16,6 @@ namespace prak
         private Timer blockTimer = new Timer();
         private int blockSecondsLeft = 0;
 
-        // Задание 03: 5 вариантов капчи
         private readonly string[] captchaAnswers = { "A7K2", "AB12", "A7B2", "X9Z1", "M4N8" };
         private string currentCaptchaAnswer = "";
         private bool captchaRequired = false;
@@ -26,8 +25,7 @@ namespace prak
         {
             InitializeComponent();
 
-            // Скрываем старое поле логина, если оно осталось в дизайнере
-            textBox2.UseSystemPasswordChar = true; // Скрытие пароля
+            textBox2.UseSystemPasswordChar = true;
             textBox2.KeyPress += (s, ev) => { if (ev.KeyChar == (char)Keys.Space) ev.Handled = true; };
 
             blockTimer.Interval = 1000;
@@ -44,8 +42,6 @@ namespace prak
         {
             LoadUsers();
         }
-
-        // Загрузка пользователей в ComboBox
         private void LoadUsers()
         {
             try
@@ -54,10 +50,8 @@ namespace prak
                 dt.Columns.Add("login", typeof(string));
                 dt.Columns.Add("display", typeof(string));
 
-                // 1. Добавляем админа по умолчанию (Задание 02: admin/admin)
                 dt.Rows.Add("admin", "Системный администратор (admin)");
 
-                // 2. Загружаем остальных из БД
                 using (var conn = new MySqlConnection(DbHelper.GetConnectionString()))
                 {
                     conn.Open();
@@ -74,8 +68,8 @@ namespace prak
                 }
 
                 cbUsers.DataSource = dt;
-                cbUsers.DisplayMember = "display"; // Показываем ФИО
-                cbUsers.ValueMember = "login";     // Внутри храним логин для БД
+                cbUsers.DisplayMember = "display";
+                cbUsers.ValueMember = "login";  
                 cbUsers.DropDownStyle = ComboBoxStyle.DropDownList;
                 cbUsers.SelectedIndex = 0;
             }
@@ -118,7 +112,6 @@ namespace prak
             if (pictureBox2.Image != null) { pictureBox2.Image.Dispose(); pictureBox2.Image = null; }
         }
 
-        // Проверка БД перед входом (Задание 01)
         private bool CheckDatabaseReady()
         {
             try
@@ -164,8 +157,6 @@ namespace prak
             Msg.Success("✓ БД успешно восстановлена.\nВход: admin / 1234");
             return true;
         }
-
-        // Экстренное восстановление (Задание 01)
         private bool TryEmergencyRestore(out string log)
         {
             log = "";
@@ -205,7 +196,6 @@ namespace prak
         {
             if (!CheckDatabaseReady()) return;
 
-            // Берем логин из скрытого ValueMember ComboBox
             string login = cbUsers.SelectedValue?.ToString();
             string password = textBox2.Text;
 
@@ -262,7 +252,6 @@ namespace prak
             {
                 failedAttempts++;
 
-                // Текст ошибки из ТЗ (Задание 02)
                 string message = "Вы ввели неверный логин или пароль. Пожалуйста, проверьте ещё раз введенные данные.";
 
                 if (failedAttempts > 1)
@@ -279,13 +268,11 @@ namespace prak
 
         private (int Id, string FullName, string Role)? TryAuthenticate(string login, string password)
         {
-            // 1. Проверка "админа по умолчанию" (которого нет в БД)
             if (login == "admin" && password == "admin")
             {
                 return (0, "Системный администратор", "Администратор");
             }
 
-            // 2. Проверка через БД (Задание 02: SHA256)
             try
             {
                 string hashedPassword = HashHelper.GetHash(password);
@@ -299,7 +286,7 @@ namespace prak
                         WHERE u.login = @l AND u.password = @p", conn))
                     {
                         cmd.Parameters.AddWithValue("@l", login);
-                        cmd.Parameters.AddWithValue("@p", hashedPassword); // Сравниваем хеши
+                        cmd.Parameters.AddWithValue("@p", hashedPassword); 
 
                         using (var rd = cmd.ExecuteReader())
                         {
@@ -318,7 +305,7 @@ namespace prak
 
         private void StartBlock()
         {
-            blockSecondsLeft = 10; // Задание 03: блокировка на 10 секунд
+            blockSecondsLeft = 10; 
             Msg.Warning("Система заблокирована на 10 секунд.");
 
             cbUsers.Enabled = textBox2.Enabled = textBox3.Enabled = button1.Enabled = false;

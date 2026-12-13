@@ -70,7 +70,7 @@ namespace prak
             // 
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 24.25F);
-            this.label3.Location = new System.Drawing.Point(29, 304);
+            this.label3.Location = new System.Drawing.Point(29, 291);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(148, 38);
             this.label3.TabIndex = 5;
@@ -101,7 +101,7 @@ namespace prak
             // 
             this.textBox3.BackColor = System.Drawing.SystemColors.InactiveCaption;
             this.textBox3.Font = new System.Drawing.Font("Microsoft Sans Serif", 24.25F);
-            this.textBox3.Location = new System.Drawing.Point(175, 298);
+            this.textBox3.Location = new System.Drawing.Point(175, 285);
             this.textBox3.Name = "textBox3";
             this.textBox3.Size = new System.Drawing.Size(255, 44);
             this.textBox3.TabIndex = 10;
@@ -156,7 +156,7 @@ namespace prak
             this.cbUsers.BackColor = System.Drawing.SystemColors.InactiveCaption;
             this.cbUsers.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.cbUsers.FormattingEnabled = true;
-            this.cbUsers.Location = new System.Drawing.Point(175, 128);
+            this.cbUsers.Location = new System.Drawing.Point(175, 139);
             this.cbUsers.Name = "cbUsers";
             this.cbUsers.Size = new System.Drawing.Size(255, 26);
             this.cbUsers.TabIndex = 15;

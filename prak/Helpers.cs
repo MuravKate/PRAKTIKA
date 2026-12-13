@@ -1,11 +1,130 @@
 ﻿using System;
 using System.Data;
+using System.IO; // Для работы с файлами
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
+using MySql.Data.MySqlClient; // Нужен для теста подключения
 
 namespace prak
 {
+    // =========================================================
+    // ЗАДАНИЕ 01: Настройки подключения (через текстовый файл)
+    // =========================================================
+    public static class DbHelper
+    {
+        private static string ConfigPath = Path.Combine(Application.StartupPath, "db_config.txt");
+
+        public static string GetConnectionString()
+        {
+            string server = "localhost", user = "root", pwd = "root";
+
+            // Если файл есть, читаем из него
+            if (File.Exists(ConfigPath))
+            {
+                var lines = File.ReadAllLines(ConfigPath);
+                if (lines.Length >= 3)
+                {
+                    server = lines[0];
+                    user = lines[1];
+                    pwd = lines[2];
+                }
+            }
+            return $"Server={server};Port=3306;Database=drawing_shop_db;Uid={user};Pwd={pwd};CharSet=utf8mb4;";
+        }
+
+        public static string GetServerOnlyString()
+        {
+            string server = "localhost", user = "root", pwd = "root";
+            if (File.Exists(ConfigPath))
+            {
+                var lines = File.ReadAllLines(ConfigPath);
+                if (lines.Length >= 3)
+                {
+                    server = lines[0];
+                    user = lines[1];
+                    pwd = lines[2];
+                }
+            }
+            return $"Server={server};Port=3306;Uid={user};Pwd={pwd};CharSet=utf8mb4;";
+        }
+
+        public static void SaveSettings(string server, string user, string pwd)
+        {
+            File.WriteAllLines(ConfigPath, new[] { server, user, pwd });
+        }
+
+        // Проверка подключения при старте
+        public static bool TestConnection(out string error)
+        {
+            try
+            {
+                using (var conn = new MySqlConnection(GetConnectionString()))
+                {
+                    conn.Open();
+                    error = "";
+                    return true;
+                }
+            }
+            catch (MySqlException ex)
+            {
+                error = ex.Message;
+                return false;
+            }
+        }
+    }
+
+    // =========================================================
+    // ЗАДАНИЕ 02: Хеширование паролей (SHA256)
+    // =========================================================
+    public static class HashHelper
+    {
+        public static string GetHash(string password)
+        {
+            using (var sha256 = SHA256.Create())
+            {
+                var bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+                return BitConverter.ToString(bytes).Replace("-", "").ToLower();
+            }
+        }
+    }
+
+    // =========================================================
+    // ЗАДАНИЕ 04: Блокировка при неактивности (30 сек)
+    // =========================================================
+    public class BaseForm : Form
+    {
+        private Timer idleTimer;
+        private int idleLimit = 30000; // 30 секунд
+
+        public BaseForm()
+        {
+            idleTimer = new Timer();
+            idleTimer.Interval = idleLimit;
+            idleTimer.Tick += IdleTimer_Tick;
+            idleTimer.Start();
+
+            this.MouseMove += (s, e) => ResetTimer();
+            this.KeyPress += (s, e) => ResetTimer();
+        }
+
+        private void ResetTimer()
+        {
+            idleTimer.Stop();
+            idleTimer.Start();
+        }
+
+        private void IdleTimer_Tick(object sender, EventArgs e)
+        {
+            idleTimer.Stop();
+            Msg.Warning("Система заблокирована из-за неактивности более 30 секунд.");
+            new magazin().Show();
+            this.Hide();
+        }
+    }
+
     public static class Msg
     {
         public static void Success(string text, string title = "Успех") =>
@@ -23,13 +142,11 @@ namespace prak
 
     public static class CurrentUser
     {
-        public static int Id { get; set; } = 3;
-        public static string FullName { get; set; } = "Сидоров Сидор Сидорович";
-        public static string Role { get; set; } = "Продавец";
+        public static int Id { get; set; } = 0;
+        public static string FullName { get; set; } = "";
+        public static string Role { get; set; } = "";
     }
 
-    // ⚠️ Было: Validate — конфликт с Control.Validate()
-    // Теперь: InputValidator
     public static class InputValidator
     {
         public static bool NotEmpty(string s, string fieldName)
@@ -107,10 +224,9 @@ namespace prak
 
     public static class GridHelper
     {
-        /// <summary>Единые настройки таблицы (без пустой строки, без выделения, без мультивыбора).</summary>
         public static void Setup(DataGridView grid)
         {
-            grid.AllowUserToAddRows = false;   // ← убирает последнюю пустую строку
+            grid.AllowUserToAddRows = false;
             grid.AllowUserToDeleteRows = false;
             grid.AllowUserToResizeRows = false;
             grid.ReadOnly = true;
@@ -119,11 +235,6 @@ namespace prak
             grid.RowHeadersVisible = false;
         }
 
-        /// <summary>
-        /// Привязывает DataTable и применяет правила:
-        /// — снимает выделение с первой строки;
-        /// — скрывает колонки ID и запрещает по ним сортировку.
-        /// </summary>
         public static void Bind(DataGridView grid, DataTable table, params string[] extraHidden)
         {
             Setup(grid);
@@ -134,9 +245,7 @@ namespace prak
             {
                 string n = col.Name.Trim().ToLower();
 
-                // скрываем чисто технические ID-колонки
                 bool isId = n == "id" || n == "код" || n == "code";
-                // точечно можно скрыть доп. колонки через extraHidden
                 if (!isId && extraHidden != null)
                     isId = extraHidden.Any(x => string.Equals(x, col.Name, StringComparison.OrdinalIgnoreCase));
 
@@ -148,7 +257,6 @@ namespace prak
             }
         }
 
-        /// <summary>Явно запретить сортировку по колонке (например, «№ заказа»).</summary>
         public static void DisableSort(DataGridView grid, string columnName)
         {
             if (grid.Columns.Contains(columnName))

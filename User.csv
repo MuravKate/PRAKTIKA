@@ -1,0 +1,4 @@
+﻿id;full_name;login;password;role_id
+1;Иванов Иван Иванович;admin;123;1
+2;Петров Пётр Петрович;tovaroved;123;2
+3;Сидоров Сидор Сидорович;prodavec;123;3

@@ -1,7 +1,7 @@
 ﻿
 namespace prak
 {
-    partial class magazin
+    partial class magazin : BaseForm
     {
         /// <summary>
         /// Обязательная переменная конструктора.

@@ -1,6 +1,6 @@
 ﻿namespace prak
 {
-    partial class prosmotr_zakaza
+    partial class prosmotr_zakaza : BaseForm
     {
         private System.ComponentModel.IContainer components = null;
 

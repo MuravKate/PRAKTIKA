@@ -11,7 +11,7 @@ using MySql.Data.MySqlClient;
 
 namespace prak
 {
-    public partial class magazin : Form
+    public partial class magazin : BaseForm
     {
         private int failedAttempts = 0;
         private Timer blockTimer = new Timer();

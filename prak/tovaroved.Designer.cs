@@ -1,6 +1,6 @@
 ﻿namespace prak
 {
-    partial class tovaroved
+    partial class tovaroved : BaseForm
     {
         /// <summary>
         /// Required designer variable.

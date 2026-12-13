@@ -8,7 +8,7 @@ using MySql.Data.MySqlClient;
 
 namespace prak
 {
-    public partial class nov_zakaz : Form
+    public partial class nov_zakaz : BaseForm
     {
         private readonly string ConnectionString = DbHelper.GetConnectionString();
         private class CartItem

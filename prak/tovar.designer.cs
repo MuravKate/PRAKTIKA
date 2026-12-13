@@ -1,7 +1,7 @@
 ﻿
 namespace prak
 {
-    partial class tovar
+    partial class tovar : BaseForm
     {
         /// <summary>
         /// Required designer variable.

@@ -1,6 +1,6 @@
 ﻿namespace prak
 {
-    partial class kategory
+    partial class kategory : BaseForm
     {
         private System.ComponentModel.IContainer components = null;
 

@@ -8,7 +8,7 @@ using MySql.Data.MySqlClient;
 
 namespace prak
 {
-    public partial class polzovateli : Form
+    public partial class polzovateli : BaseForm
     {
         private readonly string ConnectionString = DbHelper.GetConnectionString();
         private bool suppressSelection;

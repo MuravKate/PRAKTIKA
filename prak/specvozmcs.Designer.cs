@@ -1,7 +1,7 @@
 ﻿
 namespace prak
 {
-    partial class specvozmcs
+    partial class specvozmcs : BaseForm
     {
         /// <summary>
         /// Required designer variable.

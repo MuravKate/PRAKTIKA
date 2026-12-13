@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 namespace prak
 {
-    public partial class administrator : Form
+    public partial class administrator : BaseForm
     {
         public administrator()
         {

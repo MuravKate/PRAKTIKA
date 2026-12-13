@@ -7,7 +7,7 @@ using MySql.Data.MySqlClient;
 
 namespace prak
 {
-    public partial class kategory : Form
+    public partial class kategory : BaseForm
     {
         private readonly string ConnectionString = DbHelper.GetConnectionString();
 

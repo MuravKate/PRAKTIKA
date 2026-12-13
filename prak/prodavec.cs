@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 namespace prak
 {
-    public partial class prodavec : Form
+    public partial class prodavec : BaseForm
     {
         public prodavec()
         {

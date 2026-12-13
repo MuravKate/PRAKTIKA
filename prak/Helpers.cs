@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Data;
 using System.IO; // Для работы с файлами
 using System.Linq;
@@ -92,7 +93,7 @@ namespace prak
     }
 
     // =========================================================
-    // ЗАДАНИЕ 04: Блокировка при неактивности (30 сек)
+    // ЗАДАНИЕ 04: Настройки приложения (Таймаут)
     // =========================================================
     public static class AppSettings
     {
@@ -100,38 +101,60 @@ namespace prak
 
         public static int GetIdleTimeout()
         {
-            if (File.Exists(configPath))
+            try
             {
-                if (int.TryParse(File.ReadAllText(configPath), out int result) && result > 0)
-                    return result;
+                if (File.Exists(configPath))
+                {
+                    if (int.TryParse(File.ReadAllText(configPath), out int result) && result > 0)
+                        return result;
+                }
             }
-            return 30; // По умолчанию 30 секунд (по ТЗ)
+            catch
+            {
+                // Если нет прав на чтение файла, просто игнорируем 
+            }
+            return 30; // По умолчанию 30 секунд
         }
 
         public static void SaveIdleTimeout(int seconds)
         {
-            File.WriteAllText(configPath, seconds.ToString());
+            try
+            {
+                File.WriteAllText(configPath, seconds.ToString());
+            }
+            catch { }
         }
     }
 
+    // =========================================================
+    // ЗАДАНИЕ 04: Базовый класс с таймером неактивности
+    // =========================================================
     public class BaseForm : Form
     {
         private Timer idleTimer;
-        private int idleLimit = 30000; // 30 секунд
 
         public BaseForm()
         {
+            // Если мы находимся в конструкторе Visual Studio, ничего не делаем
+            if (DesignMode || LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+                return;
+
+            int seconds = AppSettings.GetIdleTimeout();
+
             idleTimer = new Timer();
-            idleTimer.Interval = idleLimit;
+            idleTimer.Interval = seconds * 1000;
             idleTimer.Tick += IdleTimer_Tick;
-            idleTimer.Start();
 
             this.MouseMove += (s, e) => ResetTimer();
             this.KeyPress += (s, e) => ResetTimer();
+            this.MouseClick += (s, e) => ResetTimer();
+
+            this.Load += (s, e) => idleTimer.Start();
         }
 
         private void ResetTimer()
         {
+            if (idleTimer == null) return;
             idleTimer.Stop();
             idleTimer.Start();
         }
@@ -139,7 +162,10 @@ namespace prak
         private void IdleTimer_Tick(object sender, EventArgs e)
         {
             idleTimer.Stop();
-            Msg.Warning("Система заблокирована из-за неактивности более 30 секунд.");
+
+            MessageBox.Show($"Система заблокирована из-за отсутствия активности более {idleTimer.Interval / 1000} секунд.",
+                "Блокировка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
             new magazin().Show();
             this.Hide();
         }

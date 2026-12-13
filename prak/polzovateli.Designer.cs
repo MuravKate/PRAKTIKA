@@ -1,6 +1,6 @@
 ﻿namespace prak
 {
-    partial class polzovateli
+    partial class polzovateli : BaseForm
     {
         private System.ComponentModel.IContainer components = null;
 
